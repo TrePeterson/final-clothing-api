@@ -1,6 +1,9 @@
 package org.yearup.models;
 
 import jakarta.persistence.*;
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 
 @Entity
 @Table(name = "profiles")
@@ -11,27 +14,44 @@ public class Profile
     private int userId;
 
     @Column(name = "first_name")
+    @NotNull
+    @Size(max = 50)
     private String firstName = "";
 
     @Column(name = "last_name")
+    @NotNull
+    @Size(max = 50)
     private String lastName = "";
 
     @Column(name = "phone")
+    @NotNull
+    @Size(max = 20)
     private String phone = "";
 
     @Column(name = "email")
+    @NotNull
+    @Size(max = 200)
+    @Email
     private String email = "";
 
     @Column(name = "address")
+    @NotNull
+    @Size(max = 200)
     private String address = "";
 
     @Column(name = "city")
+    @NotNull
+    @Size(max = 50)
     private String city = "";
 
     @Column(name = "state")
+    @NotNull
+    @Size(max = 50)
     private String state = "";
 
     @Column(name = "zip")
+    @NotNull
+    @Size(max = 20)
     private String zip = "";
 
     public Profile()

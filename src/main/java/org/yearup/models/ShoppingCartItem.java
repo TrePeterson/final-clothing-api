@@ -1,3 +1,4 @@
+
 package org.yearup.models;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
@@ -10,6 +11,18 @@ public class ShoppingCartItem
     private Product product = null;
     private int quantity = 1;
     private BigDecimal discountPercent = BigDecimal.ZERO;
+
+    // Default constructor
+    public ShoppingCartItem()
+    {
+    }
+
+    // Constructor required by ShoppingCartRepository
+    public ShoppingCartItem(Product product, int quantity)
+    {
+        this.product = product;
+        this.quantity = quantity;
+    }
 
     public Product getProduct()
     {
