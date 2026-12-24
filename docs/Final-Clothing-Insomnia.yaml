@@ -1,0 +1,2245 @@
+type: collection.insomnia.rest/5.0
+name: Final Clothing | API workshop
+meta:
+  id: wrk_dc84e8706eb85916afab8c5ff3715b57
+  created: 1752071527395
+  modified: 1752071527395
+  description: Start the local API with the clothingstore sample data. Run folders 0 through 5 in order. The suite creates a demo customer and places one sample order.
+collection:
+  - name: 0 - Setup (Run First)
+    meta:
+      id: fld_e6bd735a43e356d1bad7c87b1df9d0ef
+      created: 1754629727495
+      modified: 1772053933586
+      sortKey: 100
+      description: Register users and login to get tokens before running phase tests
+    children:
+      - url: '{{baseUrl}}/register'
+        name: 0.1 Register New User
+        meta:
+          id: req_5256d181bf8f5093817cf9fffd310065
+          created: 1754629727497
+          modified: 1772052617164
+          isPrivate: false
+          description: Creates a new user account for testing
+          sortKey: 100
+        method: POST
+        body:
+          mimeType: application/json
+          text: |-
+            {
+              "username": "{{newUserName}}",
+              "password": "{{newUserPassword}}",
+              "confirmPassword": "{{newUserPassword}}",
+              "role": "USER"
+            }
+        headers:
+          - name: Content-Type
+            value: application/json
+        scripts:
+          preRequest: insomnia.environment.set("newUserName", "final_demo_" + Date.now());
+          afterResponse: |-
+            const response = insomnia.response.json();
+
+            insomnia.test("Registration should return 201 Created", function() {
+                insomnia.expect(insomnia.response.code).to.equal(201);
+            });
+
+            insomnia.test("Response should contain user details", function() {
+                insomnia.expect(response).to.have.property('id');
+                insomnia.expect(response).to.have.property('username');
+                insomnia.expect(response.username).to.equal(insomnia.variables.get("newUserName"));
+            });
+
+            insomnia.test("Response should NOT contain password", function() {
+                insomnia.expect(response).to.not.have.property('password');
+            });
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: '{{baseUrl}}/login'
+        name: 0.2 Login as User
+        meta:
+          id: req_110236f86e455740829a0954f591c98b
+          created: 1754629727498
+          modified: 1754675202898
+          isPrivate: false
+          description: Login as regular user to get userToken
+          sortKey: 200
+        method: POST
+        body:
+          mimeType: application/json
+          text: |-
+            {
+              "username": "{{newUserName}}",
+              "password": "{{newUserPassword}}"
+            }
+        headers:
+          - name: Content-Type
+            value: application/json
+        scripts:
+          preRequest: ''
+          afterResponse: |-
+            const response = insomnia.response.json();
+
+            insomnia.test("Login should return 200 OK", function() {
+                insomnia.expect(insomnia.response.code).to.equal(200);
+            });
+
+            insomnia.test("Response should contain JWT token", function() {
+                insomnia.expect(response).to.have.property('token');
+                insomnia.expect(response.token).to.be.a('string');
+                insomnia.expect(response.token.length).to.be.above(20);
+            });
+
+            // Save token for other requests
+
+            insomnia.environment.set("userToken", response.token);
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: '{{baseUrl}}/login'
+        name: 0.3 Login as Admin
+        meta:
+          id: req_e96ca00332345ef0baa184538acf263d
+          created: 1754629727499
+          modified: 1755053729541
+          isPrivate: false
+          description: Login as admin to get adminToken for Phase 1 tests
+          sortKey: 300
+        method: POST
+        body:
+          mimeType: application/json
+          text: |-
+            {
+              "username": "{{adminUser}}",
+              "password": "{{adminPassword}}"
+            }
+        headers:
+          - name: Content-Type
+            value: application/json
+        scripts:
+          preRequest: ''
+          afterResponse: |-
+            const response = insomnia.response.json();
+
+            insomnia.test("Admin login should return 200 OK", function() {
+                insomnia.expect(insomnia.response.code).to.equal(200);
+            });
+
+            insomnia.test("Response should contain JWT token", function() {
+                insomnia.expect(response).to.have.property('token');
+                insomnia.expect(response.token).to.be.a('string');
+                insomnia.expect(response.token.length).to.be.above(20);
+            });
+
+            // Save token for other requests
+
+            insomnia.environment.set("adminToken", response.token);
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+    scripts:
+      afterResponse: ''
+      preRequest: ''
+  - name: '1 - Phase 1: Categories (Required)'
+    meta:
+      id: fld_56b78f5d08c35aba8760ccce6b49d2c0
+      created: 1754629727495
+      modified: 1772053935872
+      sortKey: 200
+      description: Tests for CategoriesController - GET, POST, PUT, DELETE operations
+    children:
+      - url: '{{baseUrl}}/categories'
+        name: 1.1 GET All Categories
+        meta:
+          id: req_a99d687db36a52a3970ee6d14efcc6b7
+          created: 1754629727500
+          modified: 1754629727500
+          isPrivate: false
+          description: Should return all categories (no auth required)
+          sortKey: 100
+        method: GET
+        scripts:
+          preRequest: ''
+          afterResponse: |-
+            const categories = insomnia.response.json();
+
+            insomnia.test("Should return 200 OK", function() {
+                insomnia.expect(insomnia.response.code).to.equal(200);
+            });
+
+            insomnia.test("Should return an array", function() {
+                insomnia.expect(categories).to.be.an('array');
+            });
+
+            insomnia.test("Should have 3 default categories", function() {
+                insomnia.expect(categories.length).to.equal(3);
+            });
+
+            insomnia.test("Each category should have required fields", function() {
+                categories.forEach(function(cat) {
+                    insomnia.expect(cat).to.have.property('categoryId');
+                    insomnia.expect(cat).to.have.property('name');
+                    insomnia.expect(cat).to.have.property('description');
+                });
+            });
+
+            insomnia.test("Clothing departments are present", function() {
+                insomnia.expect(categories.map(category => category.name)).to.include.members(["Tops", "Bottoms", "Shoes"]);
+            });
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: '{{baseUrl}}/categories/1'
+        name: 1.2 GET Category By ID
+        meta:
+          id: req_19bf177828eb5c08ba4e64295af6a8dd
+          created: 1754629727500
+          modified: 1754629727500
+          isPrivate: false
+          description: Should return a single category by ID (no auth required)
+          sortKey: 200
+        method: GET
+        scripts:
+          preRequest: ''
+          afterResponse: |-
+            const category = insomnia.response.json();
+
+            insomnia.test("Should return 200 OK", function() {
+                insomnia.expect(insomnia.response.code).to.equal(200);
+            });
+
+            insomnia.test("Should return category with correct ID", function() {
+                insomnia.expect(category.categoryId).to.equal(1);
+            });
+
+            insomnia.test("Category should have required fields", function() {
+                insomnia.expect(category).to.have.property('categoryId');
+                insomnia.expect(category).to.have.property('name');
+                insomnia.expect(category).to.have.property('description');
+            });
+
+            insomnia.test("Category name should be a non-empty string", function() {
+                insomnia.expect(category.name).to.be.a('string');
+                insomnia.expect(category.name.length).to.be.above(0);
+            });
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: '{{baseUrl}}/categories/9999'
+        name: 1.3 GET Category - Not Found
+        meta:
+          id: req_9a6ff6b4b66c5768a2938ae0e1104d53
+          created: 1754629727500
+          modified: 1754629727500
+          isPrivate: false
+          description: Should return 404 for non-existent category
+          sortKey: 300
+        method: GET
+        scripts:
+          preRequest: ''
+          afterResponse: |-
+            insomnia.test("Should return 404 Not Found", function() {
+                insomnia.expect(insomnia.response.code).to.equal(404);
+            });
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: '{{baseUrl}}/categories/1/products'
+        name: 1.4 GET Products By Category
+        meta:
+          id: req_59e2166b326c52faaa1caac5667e020e
+          created: 1754629727500
+          modified: 1754629727500
+          isPrivate: false
+          description: Should return all products in a category
+          sortKey: 400
+        method: GET
+        scripts:
+          preRequest: ''
+          afterResponse: |-
+            const products = insomnia.response.json();
+
+            insomnia.test("Should return 200 OK", function() {
+                insomnia.expect(insomnia.response.code).to.equal(200);
+            });
+
+            insomnia.test("Should return an array", function() {
+                insomnia.expect(products).to.be.an('array');
+            });
+
+            insomnia.test("Category should have products (not empty)", function() {
+                insomnia.expect(products.length).to.be.above(0);
+            });
+
+            insomnia.test("All products should belong to category 1", function() {
+                products.forEach(function(product) {
+                    insomnia.expect(product.categoryId).to.equal(1);
+                });
+            });
+
+            insomnia.test("Each product should have required fields", function() {
+                const product = products[0];
+                insomnia.expect(product).to.have.property('productId');
+                insomnia.expect(product).to.have.property('name');
+                insomnia.expect(product).to.have.property('price');
+                insomnia.expect(product).to.have.property('categoryId');
+            });
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: '{{baseUrl}}/categories'
+        name: 1.5 POST Category - No Auth (Should Fail)
+        meta:
+          id: req_8bd97dd7716e5a6a9717e385874b855a
+          created: 1754629727500
+          modified: 1754666480876
+          isPrivate: false
+          description: Should return 401 - cannot create category without authentication
+          sortKey: 500
+        method: POST
+        body:
+          mimeType: application/json
+          text: |-
+            {
+                "name": "Test Category",
+                "description": "This should fail"
+            }
+        headers:
+          - name: Content-Type
+            value: application/json
+        scripts:
+          preRequest: ''
+          afterResponse: |-
+            insomnia.test("Should return 401 Unauthorized (no token)", function() {
+                insomnia.expect(insomnia.response.code).to.equal(401);
+            });
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: '{{baseUrl}}/categories'
+        name: 1.6 POST Category - As User (Should Fail)
+        meta:
+          id: req_75b0e0cb569e5b6e9037f4bdc809fba2
+          created: 1754629727500
+          modified: 1754666480876
+          isPrivate: false
+          description: Should return 403 - regular users cannot create categories
+          sortKey: 600
+        method: POST
+        body:
+          mimeType: application/json
+          text: |-
+            {
+                "name": "Test Category",
+                "description": "This should fail - user is not admin"
+            }
+        headers:
+          - name: Content-Type
+            value: application/json
+        authentication:
+          type: bearer
+          disabled: false
+          token: '{{userToken}}'
+          prefix: ''
+        scripts:
+          preRequest: ''
+          afterResponse: |-
+            insomnia.test("Should return 403 Forbidden (user is not admin)", function() {
+                // 403 = authenticated but not authorized (not admin)
+                // 401 = not authenticated (no/invalid token)
+                insomnia.expect(insomnia.response.code).to.equal(403);
+            });
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: '{{baseUrl}}/categories'
+        name: 1.7 POST Category - As Admin
+        meta:
+          id: req_ffee5b31a73058198c4d260a40d0aa9d
+          created: 1754629727501
+          modified: 1755053844758
+          isPrivate: false
+          description: Should create a new category and return 201
+          sortKey: 700
+        method: POST
+        body:
+          mimeType: application/json
+          text: |-
+            {
+                "name": "Test Category",
+                "description": "A test category created by admin"
+            }
+        headers:
+          - name: Content-Type
+            value: application/json
+        authentication:
+          type: bearer
+          token: '{{adminToken}}'
+        scripts:
+          preRequest: ''
+          afterResponse: |-
+            const category = insomnia.response.json();
+
+            insomnia.test("Should return 201 Created", function() {
+                insomnia.expect(insomnia.response.code).to.equal(201);
+            });
+
+            insomnia.test("Should return created category with ID", function() {
+                insomnia.expect(category).to.have.property('categoryId');
+                insomnia.expect(category.categoryId).to.be.a('number');
+                insomnia.expect(category.categoryId).to.be.above(0);
+            });
+
+            insomnia.test("Should return category with correct name", function() {
+                insomnia.expect(category.name).to.equal("Test Category");
+            });
+
+            insomnia.test("Should return category with correct description", function() {
+                insomnia.expect(category.description).to.equal("A test category created by admin");
+            });
+
+            // Save the new category ID for later tests
+            insomnia.environment.set("newCategoryId", category.categoryId);
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: '{{baseUrl}}/categories'
+        name: 1.8 GET Categories - After Add
+        meta:
+          id: req_77383a306a295d2395c0de961b5b5e41
+          created: 1754629727501
+          modified: 1754629727501
+          isPrivate: false
+          description: Should now have 4 categories
+          sortKey: 800
+        method: GET
+        scripts:
+          preRequest: ''
+          afterResponse: |-
+            const categories = insomnia.response.json();
+
+            insomnia.test("Should return 200 OK", function() {
+                insomnia.expect(insomnia.response.code).to.equal(200);
+            });
+
+            insomnia.test("Should now have 4 categories", function() {
+                insomnia.expect(categories.length).to.equal(4);
+            });
+
+            insomnia.test("New category should exist in list", function() {
+                const testCat = categories.find(c => c.name === "Test Category");
+                insomnia.expect(testCat).to.not.equal(undefined);
+            });
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: '{{baseUrl}}/categories/{{newCategoryId}}'
+        name: 1.9 GET New Category By ID
+        meta:
+          id: req_260eacca9f555fffb081775b211250a2
+          created: 1754629727501
+          modified: 1754675512133
+          isPrivate: false
+          description: Should return the newly created category
+          sortKey: 900
+        method: GET
+        scripts:
+          preRequest: ''
+          afterResponse: |-
+            const category = insomnia.response.json();
+
+            insomnia.test("Should return 200 OK", function() {
+                insomnia.expect(insomnia.response.code).to.equal(200);
+            });
+
+            insomnia.test("Should return the created category", function() {
+                insomnia.expect(category.name).to.equal("Test Category");
+                insomnia.expect(category.description).to.equal("A test category created by admin");
+            });
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: '{{baseUrl}}/categories/{{newCategoryId}}'
+        name: 1.10 PUT Category - As User (Should Fail)
+        meta:
+          id: req_53d2ec91d3d159c6881412123e2cbe54
+          created: 1754629727501
+          modified: 1754629727501
+          isPrivate: false
+          description: Should return 403 - regular users cannot update categories
+          sortKey: 1000
+        method: PUT
+        body:
+          mimeType: application/json
+          text: |-
+            {
+                "name": "Updated By User",
+                "description": "This should fail"
+            }
+        headers:
+          - name: Content-Type
+            value: application/json
+        authentication:
+          type: bearer
+          disabled: false
+          token: '{{userToken}}'
+          prefix: ''
+        scripts:
+          preRequest: ''
+          afterResponse: |-
+            insomnia.test("Should return 403 Forbidden (user is not admin)", function() {
+                insomnia.expect(insomnia.response.code).to.equal(403);
+            });
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: '{{baseUrl}}/categories/{{newCategoryId}}'
+        name: 1.11 PUT Category - As Admin
+        meta:
+          id: req_3068c1706ccb522096a69838ed06cc6d
+          created: 1754629727501
+          modified: 1754629727501
+          isPrivate: false
+          description: Should update category and return 200
+          sortKey: 1100
+        method: PUT
+        body:
+          mimeType: application/json
+          text: |-
+            {
+                "name": "Updated Category",
+                "description": "Category updated by admin"
+            }
+        headers:
+          - name: Content-Type
+            value: application/json
+        authentication:
+          type: bearer
+          disabled: false
+          token: '{{adminToken}}'
+          prefix: ''
+        scripts:
+          preRequest: ''
+          afterResponse: |-
+            insomnia.test("Should return 200 OK", function() {
+                insomnia.expect(insomnia.response.code).to.equal(200);
+            });
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: '{{baseUrl}}/categories/{{newCategoryId}}'
+        name: 1.12 GET Category - After Update
+        meta:
+          id: req_c44c6d7744fd511aaff1e7e1dc6858fe
+          created: 1754629727501
+          modified: 1754629727501
+          isPrivate: false
+          description: Verify the category was actually updated
+          sortKey: 1200
+        method: GET
+        scripts:
+          preRequest: ''
+          afterResponse: |-
+            const category = insomnia.response.json();
+
+            insomnia.test("Should return 200 OK", function() {
+                insomnia.expect(insomnia.response.code).to.equal(200);
+            });
+
+            insomnia.test("Category name should be updated", function() {
+                insomnia.expect(category.name).to.equal("Updated Category");
+            });
+
+            insomnia.test("Category description should be updated", function() {
+                insomnia.expect(category.description).to.equal("Category updated by admin");
+            });
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: '{{baseUrl}}/categories/{{newCategoryId}}'
+        name: 1.13 DELETE Category - As User (Should Fail)
+        meta:
+          id: req_73db45ff63d559758999bc53f8001f5a
+          created: 1754629727502
+          modified: 1754629727502
+          isPrivate: false
+          description: Should return 403 - regular users cannot delete categories
+          sortKey: 1300
+        method: DELETE
+        authentication:
+          type: bearer
+          disabled: false
+          token: '{{userToken}}'
+          prefix: ''
+        scripts:
+          preRequest: ''
+          afterResponse: |-
+            insomnia.test("Should return 403 Forbidden (user is not admin)", function() {
+                insomnia.expect(insomnia.response.code).to.equal(403);
+            });
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: '{{baseUrl}}/categories/{{newCategoryId}}'
+        name: 1.14 DELETE Category - As Admin
+        meta:
+          id: req_a364ecb53192508591404f8ad8087d3a
+          created: 1754629727502
+          modified: 1754629727502
+          isPrivate: false
+          description: Should delete category and return 204
+          sortKey: 1400
+        method: DELETE
+        authentication:
+          type: bearer
+          disabled: false
+          token: '{{adminToken}}'
+          prefix: ''
+        scripts:
+          preRequest: ''
+          afterResponse: |-
+            insomnia.test("Should return 204 No Content", function() {
+                insomnia.expect(insomnia.response.code).to.equal(204);
+            });
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: '{{baseUrl}}/categories/{{newCategoryId}}'
+        name: 1.15 GET Category - After Delete
+        meta:
+          id: req_fa09059af14954f2b8dad6f397ac8952
+          created: 1754629727502
+          modified: 1754629727502
+          isPrivate: false
+          description: Should return 404 - category no longer exists
+          sortKey: 1500
+        method: GET
+        scripts:
+          preRequest: ''
+          afterResponse: |-
+            insomnia.test("Should return 404 Not Found", function() {
+                insomnia.expect(insomnia.response.code).to.equal(404);
+            });
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: '{{baseUrl}}/categories'
+        name: 1.16 GET Categories - After Delete
+        meta:
+          id: req_22ece0ce818059bdb330f381b80a3ab9
+          created: 1754629727502
+          modified: 1754629727502
+          isPrivate: false
+          description: Should be back to 3 categories
+          sortKey: 1600
+        method: GET
+        scripts:
+          preRequest: ''
+          afterResponse: |-
+            const categories = insomnia.response.json();
+
+            insomnia.test("Should return 200 OK", function() {
+                insomnia.expect(insomnia.response.code).to.equal(200);
+            });
+
+            insomnia.test("Should be back to 3 categories", function() {
+                insomnia.expect(categories.length).to.equal(3);
+            });
+
+            insomnia.test("Deleted category should not exist", function() {
+                const testCat = categories.find(c => c.name === "Updated Category");
+                insomnia.expect(testCat).to.equal(undefined);
+            });
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+    scripts:
+      afterResponse: ''
+      preRequest: ''
+  - name: '2 - Phase 2: Bug Fixes (Required)'
+    meta:
+      id: fld_4962298d22c2565e90c02f00c15aef42
+      created: 1754629727495
+      modified: 1772053938123
+      sortKey: 300
+      description: Tests to verify Bug 1 (Search Filter) and Bug 2 (Product Update) are fixed
+    children:
+      - url: '{{baseUrl}}/products'
+        name: 2.1 Search returns the complete product list (Bug 1)
+        meta:
+          id: req_6b1b5a5f4c675d61bc26304fdfcde7e2
+          created: 1754629727502
+          modified: 1755055394368
+          isPrivate: false
+          description: Get all products without any filters
+          sortKey: 100
+        method: GET
+        scripts:
+          preRequest: ''
+          afterResponse: |-
+            const products = insomnia.response.json();
+
+            insomnia.test("Should return 200 OK", function() {
+                insomnia.expect(insomnia.response.code).to.equal(200);
+            });
+
+            insomnia.test("Should return an array of products", function() {
+                insomnia.expect(products).to.be.an('array');
+                insomnia.expect(products.length).to.be.above(0);
+            });
+
+            insomnia.test("All products are returned (none missing)", function() {
+                insomnia.expect(products.some(function(p){ return p.featured === false; })).to.equal(true);
+            });
+
+            // Save total count for reference
+            console.log("Total products:", products.length);
+
+            const expectedShoeIds = products.filter(p => p.categoryId === 3 && p.price >= 80 && p.price <= 90).map(p => p.productId);
+            insomnia.environment.set("expectedShoeIds", JSON.stringify(expectedShoeIds));
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: '{{baseUrl}}/products?cat=1'
+        name: 2.2 Search Products - By Category
+        meta:
+          id: req_c3067bd6bd905633abaae9806283aebc
+          created: 1754629727502
+          modified: 1755055394368
+          isPrivate: false
+          description: Filter products by category ID
+          sortKey: 200
+        method: GET
+        scripts:
+          preRequest: ''
+          afterResponse: |-
+            const products = insomnia.response.json();
+
+            insomnia.test("Should return 200 OK", function() {
+                insomnia.expect(insomnia.response.code).to.equal(200);
+            });
+
+            insomnia.test("All products should be in category 1", function() {
+                products.forEach(function(product) {
+                    insomnia.expect(product.categoryId).to.equal(1);
+                });
+            });
+
+            console.log("Products in category 1:", products.length);
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: '{{baseUrl}}/products?minPrice=50'
+        name: 2.3 Search Products - Min Price filter
+        meta:
+          id: req_829f26e04cb45613b661bdc3ce1a61e4
+          created: 1754629727502
+          modified: 1755055394368
+          isPrivate: false
+          description: Filter products with minPrice - all returned products cost >= $50
+          sortKey: 300
+        method: GET
+        scripts:
+          preRequest: ''
+          afterResponse: |-
+            const products = insomnia.response.json();
+
+            insomnia.test("Should return 200 OK", function() {
+                insomnia.expect(insomnia.response.code).to.equal(200);
+            });
+
+            insomnia.test("All returned products cost >= 50", function() {
+                products.forEach(function(product) {
+                    insomnia.expect(product.price).to.be.at.least(50);
+                });
+            });
+
+            console.log("Products with price >= 50:", products.length);
+            if (products.length > 0) {
+                const prices = products.map(p => p.price);
+                console.log("Price range:", Math.min(...prices), "-", Math.max(...prices));
+            }
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: '{{baseUrl}}/products?maxPrice=30'
+        name: 2.4 Search Products - Max Price Only
+        meta:
+          id: req_ae6260d12d975ee583b1d0e0cfa3bacc
+          created: 1754629727502
+          modified: 1755055394368
+          isPrivate: false
+          description: Filter products with maxPrice - all products should cost <= $30
+          sortKey: 400
+        method: GET
+        scripts:
+          preRequest: ''
+          afterResponse: |-
+            const products = insomnia.response.json();
+
+            insomnia.test("Should return 200 OK", function() {
+                insomnia.expect(insomnia.response.code).to.equal(200);
+            });
+
+            insomnia.test("All products should have price <= 30", function() {
+                products.forEach(function(product) {
+                    insomnia.expect(product.price).to.be.at.most(30);
+                });
+            });
+
+            console.log("Products with price <= 30:", products.length);
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: '{{baseUrl}}/products?minPrice=80&maxPrice=90'
+        name: 2.5 Search Products - Price Range filter
+        meta:
+          id: req_f6564d554a9650a3bb672e10b26555b4
+          created: 1754629727502
+          modified: 1755055394368
+          isPrivate: false
+          description: Filter products in price range $80-$90
+          sortKey: 500
+        method: GET
+        scripts:
+          preRequest: ''
+          afterResponse: |-
+            const products = insomnia.response.json();
+
+            insomnia.test("Should return 200 OK", function() {
+                insomnia.expect(insomnia.response.code).to.equal(200);
+            });
+
+            insomnia.test("All returned products are within $80-$90", function() {
+                products.forEach(function(product) {
+                    insomnia.expect(product.price).to.be.at.least(80);
+                    insomnia.expect(product.price).to.be.at.most(90);
+                });
+            });
+
+            console.log("Products in price range $80-$90:", products.length);
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: '{{baseUrl}}/products?cat=3&minPrice=80&maxPrice=90'
+        name: 2.6 Search Products - Category + Price Range
+        meta:
+          id: req_461d1642dcc15e97abab51a43bc2fb12
+          created: 1754629727502
+          modified: 1755055394368
+          isPrivate: false
+          description: Filter products by category AND price range
+          sortKey: 600
+        method: GET
+        scripts:
+          preRequest: ''
+          afterResponse: |-
+            const products = insomnia.response.json();
+            insomnia.test("Find every shoe in the requested price range", function() {
+                insomnia.expect(insomnia.response.code).to.equal(200);
+                const expected = JSON.parse(insomnia.environment.get("expectedShoeIds"));
+                insomnia.expect(expected.length).to.be.above(0);
+                insomnia.expect(products.map(p => p.productId)).to.have.members(expected);
+            });
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: '{{baseUrl}}/products/1'
+        name: 2.7 GET Product Before Update
+        meta:
+          id: req_d18b4761fc52595094f727d6ea9399c9
+          created: 1754629727502
+          modified: 1755055394368
+          isPrivate: false
+          description: Get product details before update to compare later
+          sortKey: 700
+        method: GET
+        scripts:
+          preRequest: ''
+          afterResponse: |-
+            const product = insomnia.response.json();
+
+            insomnia.test("Should return 200 OK", function() {
+                insomnia.expect(insomnia.response.code).to.equal(200);
+            });
+
+            insomnia.test("Product should have ID 1", function() {
+                insomnia.expect(product.productId).to.equal(1);
+            });
+
+            console.log("Original product:", product.name, "- $" + product.price);
+
+            if (insomnia.response.code === 200 && product.productId === 1) {
+                insomnia.environment.set("originalProduct", JSON.stringify(product));
+            }
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: '{{baseUrl}}/products'
+        name: 2.8 GET Products Count Before Update
+        meta:
+          id: req_3be2212dff2c5480a885705ffe15893a
+          created: 1754629727502
+          modified: 1755055394368
+          isPrivate: false
+          description: Count total products before update
+          sortKey: 800
+        method: GET
+        scripts:
+          preRequest: ''
+          afterResponse: |-
+            const products = insomnia.response.json();
+
+            insomnia.test("Should return 200 OK", function() {
+                insomnia.expect(insomnia.response.code).to.equal(200);
+            });
+
+            // Save product count for Bug 2 verification
+            insomnia.environment.set("productCountBefore", products.length);
+            console.log("Product count before update:", products.length);
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: '{{baseUrl}}/products/1'
+        name: 2.9 Update Product - As Admin
+        meta:
+          id: req_360c768a04665911bc3ad673df2f048b
+          created: 1754629727502
+          modified: 1755055394368
+          isPrivate: false
+          description: Update product fields as admin
+          sortKey: 900
+        method: PUT
+        body:
+          mimeType: application/json
+          text: |-
+            {
+                "name": "Updated Product Name",
+                "price": 99.99,
+                "categoryId": 1,
+                "description": "This product was updated",
+                "subCategory": "Blue",
+                "stock": 100,
+                "featured": false,
+                "imageUrl": ""
+            }
+        headers:
+          - name: Content-Type
+            value: application/json
+        authentication:
+          type: bearer
+          disabled: false
+          token: '{{adminToken}}'
+          prefix: ''
+        scripts:
+          preRequest: ''
+          afterResponse: |-
+            insomnia.test("Should return 200 OK", function() {
+                insomnia.expect(insomnia.response.code).to.equal(200);
+            });
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: '{{baseUrl}}/products'
+        name: 2.10 Product Count Unchanged After Update (sanity)
+        meta:
+          id: req_7fef1bed568c5c24a85cb3a06279d29d
+          created: 1754629727502
+          modified: 1755055394368
+          isPrivate: false
+          description: 'Sanity check: product count is unchanged after an update'
+          sortKey: 1000
+        method: GET
+        scripts:
+          preRequest: ''
+          afterResponse: |-
+            const products = insomnia.response.json();
+            const countBefore = insomnia.environment.get("productCountBefore");
+
+            insomnia.test("Should return 200 OK", function() {
+                insomnia.expect(insomnia.response.code).to.equal(200);
+            });
+
+            insomnia.test("Product count unchanged after update", function() {
+                insomnia.expect(products.length).to.equal(countBefore);
+            });
+
+            console.log("Product count after update:", products.length);
+            console.log("Product count before update:", countBefore);
+
+            if (products.length !== countBefore) {
+                console.log("⚠️ BUG 2 NOT FIXED: A duplicate product was created!");
+            } else {
+                console.log("✓ BUG 2 FIXED: No duplicate created");
+            }
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: '{{baseUrl}}/products/1'
+        name: 2.11 Update saves all fields incl. stock (Bug 2)
+        meta:
+          id: req_e2406c91718c5f66bd1c98c8d7371faa
+          created: 1754629727502
+          modified: 1755055394368
+          isPrivate: false
+          description: Verify the product update persisted (incl. stock)
+          sortKey: 1100
+        method: GET
+        scripts:
+          preRequest: ''
+          afterResponse: |-
+            const product = insomnia.response.json();
+
+            insomnia.test("Should return 200 OK", function() {
+                insomnia.expect(insomnia.response.code).to.equal(200);
+            });
+
+            insomnia.test("Product ID should still be 1", function() {
+                insomnia.expect(product.productId).to.equal(1);
+            });
+
+            insomnia.test("Updated name persisted", function() {
+                insomnia.expect(product.name).to.equal("Updated Product Name");
+            });
+
+            insomnia.test("Updated price persisted", function() {
+                insomnia.expect(product.price).to.equal(99.99);
+            });
+
+            insomnia.test("Stock was saved", function() {
+                insomnia.expect(product.stock).to.equal(100);
+            });
+
+            console.log("Updated product:", product.name, "- $" + product.price);
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: '{{baseUrl}}/products/1'
+        name: 2.12 PUT Product - Restore Original
+        meta:
+          id: req_8f1bb2b5a9805ba496d1dde250e766b1
+          created: 1754629727502
+          modified: 1755055394368
+          isPrivate: false
+          description: Restore product to original state for other tests
+          sortKey: 1200
+        method: PUT
+        body:
+          mimeType: application/json
+          text: '{{originalProduct}}'
+        headers:
+          - name: Content-Type
+            value: application/json
+        authentication:
+          type: bearer
+          disabled: false
+          token: '{{adminToken}}'
+          prefix: ''
+        scripts:
+          preRequest: ''
+          afterResponse: |-
+            insomnia.test("Should return 200 OK", function() {
+                insomnia.expect(insomnia.response.code).to.equal(200);
+            });
+
+            console.log("✓ Product restored to original state");
+
+            insomnia.test("Restore the original clothing item", function() {
+                insomnia.expect(insomnia.response.json()).to.deep.equal(JSON.parse(insomnia.environment.get("originalProduct")));
+            });
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+    scripts:
+      afterResponse: ''
+      preRequest: ''
+  - name: '3 - Phase 3: Shopping Cart (Optional)'
+    meta:
+      id: fld_def057ae69d75c0ea571fd538597ea1a
+      created: 1754676158563
+      modified: 1772053940325
+      sortKey: 400
+      description: Tests for Shopping Cart - GET, POST, PUT, DELETE operations
+    children:
+      - url: '{{baseUrl}}/cart'
+        name: 3.1 GET Cart - No Auth (Should Fail)
+        meta:
+          id: req_a376066cc9a957f8bf1abd911dff7fba
+          created: 1754676158567
+          modified: 1754676158567
+          isPrivate: false
+          description: Should return 401 - cart requires authentication
+          sortKey: 100
+        method: GET
+        scripts:
+          preRequest: ''
+          afterResponse: |-
+            insomnia.test("Should return 401 Unauthorized", function() {
+                insomnia.expect(insomnia.response.code).to.equal(401);
+            });
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: '{{baseUrl}}/cart/products/1'
+        name: 3.2 POST Add to Cart - No Auth (Should Fail)
+        meta:
+          id: req_4fb74473a7da5e70aaaf83918d9e366e
+          created: 1754676158567
+          modified: 1754676158567
+          isPrivate: false
+          description: Should return 401 - adding to cart requires authentication
+          sortKey: 200
+        method: POST
+        scripts:
+          preRequest: ''
+          afterResponse: |-
+            insomnia.test("Should return 401 Unauthorized", function() {
+                insomnia.expect(insomnia.response.code).to.equal(401);
+            });
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: '{{baseUrl}}/cart'
+        name: 3.3 DELETE Clear Cart - Start Fresh
+        meta:
+          id: req_fbef8aba40c7559595f609eb8c36354e
+          created: 1754676158568
+          modified: 1755053790028
+          isPrivate: false
+          description: Clear the cart to start with empty cart
+          sortKey: 300
+        method: DELETE
+        authentication:
+          type: bearer
+          disabled: false
+          token: '{{userToken}}'
+          prefix: ''
+        scripts:
+          preRequest: ''
+          afterResponse: |-
+            insomnia.test("Should return 200 OK (cart-clear returns the empty cart body)", function() {
+                insomnia.expect(insomnia.response.code).to.equal(200);
+            });
+
+            console.log("✓ Cart cleared for testing");
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: '{{baseUrl}}/cart'
+        name: 3.4 GET Cart - Empty
+        meta:
+          id: req_7dccc7bfc31055599489bb690c9501a2
+          created: 1754676158568
+          modified: 1772056296509
+          isPrivate: false
+          description: Should return empty cart with total 0
+          sortKey: 400
+        method: GET
+        authentication:
+          type: bearer
+          disabled: false
+          token: '{{userToken}}'
+          prefix: ''
+        scripts:
+          preRequest: ''
+          afterResponse: |-
+            const cart = insomnia.response.json();
+
+            insomnia.test("Should return 200 OK", function() {
+                insomnia.expect(insomnia.response.code).to.equal(200);
+            });
+
+            insomnia.test("Cart should have items property", function() {
+                insomnia.expect(cart).to.have.property('items');
+            });
+
+            insomnia.test("Cart should have total property", function() {
+                insomnia.expect(cart).to.have.property('total');
+            });
+
+            insomnia.test("Cart items should be empty", function() {
+                insomnia.expect(Object.keys(cart.items).length).to.equal(0);
+            });
+
+            insomnia.test("Cart total should be 0", function() {
+                insomnia.expect(cart.total).to.equal(0);
+            });
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: '{{baseUrl}}/cart/products/1'
+        name: 3.5 POST Add Product to Cart
+        meta:
+          id: req_5a5ba8179a6054598685bc62d8dcfac3
+          created: 1754676158568
+          modified: 1755054295407
+          isPrivate: false
+          description: Add product ID 1 to cart
+          sortKey: 500
+        method: POST
+        authentication:
+          type: bearer
+          disabled: false
+          token: '{{userToken}}'
+          prefix: ''
+        scripts:
+          preRequest: ''
+          afterResponse: |-
+            const cart = insomnia.response.json();
+
+            insomnia.test("Should return 201 Created", function() {
+                insomnia.expect(insomnia.response.code).to.equal(201);
+            });
+
+            insomnia.test("Cart should contain items", function() {
+                insomnia.expect(cart).to.have.property('items');
+                insomnia.expect(Object.keys(cart.items).length).to.be.above(0);
+            });
+
+            insomnia.test("Cart should contain product ID 1", function() {
+                insomnia.expect(cart.items).to.have.property('1');
+            });
+
+            insomnia.test("Product quantity should be 1", function() {
+                insomnia.expect(cart.items['1'].quantity).to.equal(1);
+            });
+
+            insomnia.test("Cart total should be greater than 0", function() {
+                insomnia.expect(cart.total).to.be.above(0);
+            });
+
+            console.log("✓ Product added. Cart total: $" + cart.total);
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: '{{baseUrl}}/cart/products/1'
+        name: 3.6 POST Add Same Product Again
+        meta:
+          id: req_9a681b3d892359af8019a2e399a94b5f
+          created: 1754676158568
+          modified: 1755054295407
+          isPrivate: false
+          description: Add same product again - quantity should increment to 2
+          sortKey: 600
+        method: POST
+        authentication:
+          type: bearer
+          disabled: false
+          token: '{{userToken}}'
+          prefix: ''
+        scripts:
+          preRequest: ''
+          afterResponse: |-
+            const cart = insomnia.response.json();
+
+            insomnia.test("Should return 201 Created", function() {
+                insomnia.expect(insomnia.response.code).to.equal(201);
+            });
+
+            insomnia.test("Product quantity should now be 2", function() {
+                insomnia.expect(cart.items['1'].quantity).to.equal(2);
+            });
+
+            console.log("✓ Same product added. Quantity is now:", cart.items['1'].quantity);
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: '{{baseUrl}}/cart/products/5'
+        name: 3.7 POST Add Different Product
+        meta:
+          id: req_4de2025ead32522688279f7d4ffc527d
+          created: 1754676158569
+          modified: 1755054355422
+          isPrivate: false
+          description: Add product ID 5 to cart
+          sortKey: 700
+        method: POST
+        authentication:
+          type: bearer
+          disabled: false
+          token: '{{userToken}}'
+          prefix: ''
+        scripts:
+          preRequest: ''
+          afterResponse: |-
+            const cart = insomnia.response.json();
+
+            insomnia.test("Should return 201 Created", function() {
+                insomnia.expect(insomnia.response.code).to.equal(201);
+            });
+
+            insomnia.test("Cart should now have 2 different products", function() {
+                insomnia.expect(Object.keys(cart.items).length).to.equal(2);
+            });
+
+            insomnia.test("Cart should contain both product IDs", function() {
+                insomnia.expect(cart.items).to.have.property('1');
+                insomnia.expect(cart.items).to.have.property('5');
+            });
+
+            console.log("✓ Different product added. Cart now has 2 items.");
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: '{{baseUrl}}/cart'
+        name: 3.8 GET Cart - With Items
+        meta:
+          id: req_eda89f88b5765292add3ec37364fa482
+          created: 1754676158569
+          modified: 1755054378642
+          isPrivate: false
+          description: Verify cart has correct items and totals
+          sortKey: 800
+        method: GET
+        authentication:
+          type: bearer
+          disabled: false
+          token: '{{userToken}}'
+          prefix: ''
+        scripts:
+          preRequest: ''
+          afterResponse: |-
+            const cart = insomnia.response.json();
+
+            insomnia.test("Should return 200 OK", function() {
+                insomnia.expect(insomnia.response.code).to.equal(200);
+            });
+
+            insomnia.test("Cart should have 2 different products", function() {
+                insomnia.expect(Object.keys(cart.items).length).to.equal(2);
+            });
+
+            insomnia.test("Product 1 should have quantity 2", function() {
+                insomnia.expect(cart.items['1'].quantity).to.equal(2);
+            });
+
+            insomnia.test("Product 5 should have quantity 1", function() {
+                insomnia.expect(cart.items['5'].quantity).to.equal(1);
+            });
+
+            insomnia.test("Cart total should be greater than 0", function() {
+                insomnia.expect(cart.total).to.be.above(0);
+            });
+
+            console.log("Cart total: $" + cart.total);
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: '{{baseUrl}}/cart/products/1'
+        name: 3.9 PUT Update Product Quantity
+        meta:
+          id: req_2fefe67386155042a832200487d433bc
+          created: 1754676158569
+          modified: 1755054378642
+          isPrivate: false
+          description: Update product 1 quantity to 5
+          sortKey: 900
+        method: PUT
+        body:
+          mimeType: application/json
+          text: |-
+            {
+                "quantity": 5
+            }
+        headers:
+          - name: Content-Type
+            value: application/json
+        authentication:
+          type: bearer
+          disabled: false
+          token: '{{userToken}}'
+          prefix: ''
+        scripts:
+          preRequest: ''
+          afterResponse: |-
+            const cart = insomnia.response.json();
+
+            insomnia.test("Should return 200 OK", function() {
+                insomnia.expect(insomnia.response.code).to.equal(200);
+            });
+
+            insomnia.test("Response should have cart with items", function() {
+                insomnia.expect(cart).to.have.property('items');
+            });
+
+            insomnia.test("Cart should contain product 1", function() {
+                insomnia.expect(cart.items).to.have.property('1');
+            });
+
+            insomnia.test("Product 1 quantity should now be 5", function() {
+                insomnia.expect(cart.items['1'].quantity).to.equal(5);
+            });
+
+            console.log("✓ Quantity updated to 5");
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: '{{baseUrl}}/cart'
+        name: 3.10 GET Cart - After Quantity Update
+        meta:
+          id: req_40401a5e696f5620b6de70521598eca6
+          created: 1754676158569
+          modified: 1755054378642
+          isPrivate: false
+          description: Verify quantity was updated
+          sortKey: 1000
+        method: GET
+        authentication:
+          type: bearer
+          disabled: false
+          token: '{{userToken}}'
+          prefix: ''
+        scripts:
+          preRequest: ''
+          afterResponse: |-
+            const cart = insomnia.response.json();
+
+            insomnia.test("Should return 200 OK", function() {
+                insomnia.expect(insomnia.response.code).to.equal(200);
+            });
+
+            insomnia.test("Product 1 quantity should be 5", function() {
+                insomnia.expect(cart.items['1'].quantity).to.equal(5);
+            });
+
+            insomnia.test("Cart total should have increased", function() {
+                // Total should be higher now with more quantity
+                insomnia.expect(cart.total).to.be.above(0);
+            });
+
+            console.log("Cart total after update: $" + cart.total);
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: '{{baseUrl}}/cart'
+        name: 3.11 DELETE Clear Cart
+        meta:
+          id: req_e85df649f82f5a09aa828287b66b3f5b
+          created: 1754676158568
+          modified: 1755053790028
+          isPrivate: false
+          description: Clear all items from cart
+          sortKey: 1100
+        method: DELETE
+        authentication:
+          type: bearer
+          disabled: false
+          token: '{{userToken}}'
+          prefix: ''
+        scripts:
+          preRequest: ''
+          afterResponse: |-
+            insomnia.test("Should return 200 OK with the cart body (storefront needs it; 204 would break the Clear button)", function() {
+                insomnia.expect(insomnia.response.code).to.equal(200);
+            });
+
+            // The cart body must come back (200), so validate the cleared cart structure
+            if (insomnia.response.code === 200) {
+                const cart = insomnia.response.json();
+
+                insomnia.test("Response should have cart structure (200 response)", function() {
+                    insomnia.expect(cart).to.have.property('items');
+                    insomnia.expect(cart).to.have.property('total');
+                });
+
+                insomnia.test("Cart items should be empty after clear (200 response)", function() {
+                    insomnia.expect(Object.keys(cart.items).length).to.equal(0);
+                });
+
+                insomnia.test("Cart total should be 0 after clear (200 response)", function() {
+                    insomnia.expect(cart.total).to.equal(0);
+                });
+            }
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: '{{baseUrl}}/cart'
+        name: 3.12 GET Cart - After Clear
+        meta:
+          id: req_6c255cbe998b5ae3876538947b877975
+          created: 1754676158569
+          modified: 1755054378642
+          isPrivate: false
+          description: Verify cart is empty after clear
+          sortKey: 1200
+        method: GET
+        authentication:
+          type: bearer
+          disabled: false
+          token: '{{userToken}}'
+          prefix: ''
+        scripts:
+          preRequest: ''
+          afterResponse: |-
+            const cart = insomnia.response.json();
+
+            insomnia.test("Should return 200 OK", function() {
+                insomnia.expect(insomnia.response.code).to.equal(200);
+            });
+
+            insomnia.test("Cart should be empty", function() {
+                insomnia.expect(Object.keys(cart.items).length).to.equal(0);
+            });
+
+            insomnia.test("Cart total should be 0", function() {
+                insomnia.expect(cart.total).to.equal(0);
+            });
+
+            console.log("✓ Cart successfully cleared");
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+    scripts:
+      afterResponse: ''
+      preRequest: ''
+  - name: '4 - Phase 4: User Profile (Optional)'
+    meta:
+      id: fld_b8f4c2ccb9fc5c34a880aef8e0f51e5b
+      created: 1754676158563
+      modified: 1772053942498
+      sortKey: 500
+      description: Tests for User Profile - GET and PUT operations
+    children:
+      - url: '{{baseUrl}}/profile'
+        name: 4.1 GET Profile - No Auth (Should Fail)
+        meta:
+          id: req_451e3b5e65fc5a5f9554fb6a6d6d8cbb
+          created: 1754676158566
+          modified: 1754676158566
+          isPrivate: false
+          description: Should return 401 - profile requires authentication
+          sortKey: 100
+        method: GET
+        scripts:
+          preRequest: ''
+          afterResponse: |-
+            insomnia.test("Should return 401 Unauthorized", function() {
+                insomnia.expect(insomnia.response.code).to.equal(401);
+            });
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: '{{baseUrl}}/profile'
+        name: 4.2 GET Profile
+        meta:
+          id: req_6ef3e95511a95cd79dd7d1b92afedb27
+          created: 1754676158566
+          modified: 1754676158566
+          isPrivate: false
+          description: Get current user's profile
+          sortKey: 200
+        method: GET
+        authentication:
+          type: bearer
+          disabled: false
+          token: '{{userToken}}'
+          prefix: ''
+        scripts:
+          preRequest: ''
+          afterResponse: |-
+            const profile = insomnia.response.json();
+
+            insomnia.test("Should return 200 OK", function() {
+                insomnia.expect(insomnia.response.code).to.equal(200);
+            });
+
+            insomnia.test("Profile should have userId", function() {
+                insomnia.expect(profile).to.have.property('userId');
+            });
+
+            insomnia.test("Profile should have firstName field", function() {
+                insomnia.expect(profile).to.have.property('firstName');
+            });
+
+            insomnia.test("Profile should have lastName field", function() {
+                insomnia.expect(profile).to.have.property('lastName');
+            });
+
+            insomnia.test("Profile should have email field", function() {
+                insomnia.expect(profile).to.have.property('email');
+            });
+
+            insomnia.test("Profile should have address fields", function() {
+                insomnia.expect(profile).to.have.property('address');
+                insomnia.expect(profile).to.have.property('city');
+                insomnia.expect(profile).to.have.property('state');
+                insomnia.expect(profile).to.have.property('zip');
+            });
+
+            console.log("Profile:", profile.firstName, profile.lastName);
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: '{{baseUrl}}/profile'
+        name: 4.3 PUT Update Profile
+        meta:
+          id: req_c2ca8ecc06f851b59cde15de19ccf14a
+          created: 1754676158567
+          modified: 1754676158567
+          isPrivate: false
+          description: Update user profile with new information
+          sortKey: 300
+        method: PUT
+        body:
+          mimeType: application/json
+          text: |-
+            {
+                "firstName": "Test",
+                "lastName": "User",
+                "phone": "555-123-4567",
+                "email": "testuser@example.com",
+                "address": "123 Test Street",
+                "city": "Test City",
+                "state": "TX",
+                "zip": "12345"
+            }
+        headers:
+          - name: Content-Type
+            value: application/json
+        authentication:
+          type: bearer
+          disabled: false
+          token: '{{userToken}}'
+          prefix: ''
+        scripts:
+          preRequest: ''
+          afterResponse: |-
+            const profile = insomnia.response.json();
+
+            insomnia.test("Should return 200 OK", function() {
+                insomnia.expect(insomnia.response.code).to.equal(200);
+            });
+
+            insomnia.test("Response should contain profile data", function() {
+                insomnia.expect(profile).to.not.be.null;
+                insomnia.expect(profile).to.have.property('firstName');
+                insomnia.expect(profile).to.have.property('lastName');
+            });
+
+            insomnia.test("First name should be updated", function() {
+                insomnia.expect(profile.firstName).to.equal("Test");
+            });
+
+            insomnia.test("Last name should be updated", function() {
+                insomnia.expect(profile.lastName).to.equal("User");
+            });
+
+            console.log("✓ Profile updated");
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: '{{baseUrl}}/profile'
+        name: 4.4 GET Profile - After Update
+        meta:
+          id: req_31960b2e23f45bc29ee5b69f123f4cf4
+          created: 1754676158566
+          modified: 1754676158566
+          isPrivate: false
+          description: Verify profile was actually updated
+          sortKey: 400
+        method: GET
+        authentication:
+          type: bearer
+          disabled: false
+          token: '{{userToken}}'
+          prefix: ''
+        scripts:
+          preRequest: ''
+          afterResponse: |-
+            const profile = insomnia.response.json();
+
+            insomnia.test("Should return 200 OK", function() {
+                insomnia.expect(insomnia.response.code).to.equal(200);
+            });
+
+            insomnia.test("First name should be Test", function() {
+                insomnia.expect(profile.firstName).to.equal("Test");
+            });
+
+            insomnia.test("Last name should be User", function() {
+                insomnia.expect(profile.lastName).to.equal("User");
+            });
+
+            insomnia.test("Email should be updated", function() {
+                insomnia.expect(profile.email).to.equal("testuser@example.com");
+            });
+
+            insomnia.test("Address should be updated", function() {
+                insomnia.expect(profile.address).to.equal("123 Test Street");
+            });
+
+            insomnia.test("City should be updated", function() {
+                insomnia.expect(profile.city).to.equal("Test City");
+            });
+
+            insomnia.test("State should be updated", function() {
+                insomnia.expect(profile.state).to.equal("TX");
+            });
+
+            insomnia.test("Zip should be updated", function() {
+                insomnia.expect(profile.zip).to.equal("12345");
+            });
+
+            console.log("✓ Profile verified:", profile.firstName, profile.lastName);
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: '{{baseUrl}}/profile'
+        name: 4.5 PUT Profile - No Auth (Should Fail)
+        meta:
+          id: req_e85857b9cbea549898f46616740214e9
+          created: 1754676158567
+          modified: 1754676158567
+          isPrivate: false
+          description: Should return 401 - cannot update profile without authentication
+          sortKey: 500
+        method: PUT
+        body:
+          mimeType: application/json
+          text: |-
+            {
+                "firstName": "Hacker",
+                "lastName": "Person"
+            }
+        headers:
+          - name: Content-Type
+            value: application/json
+        scripts:
+          preRequest: ''
+          afterResponse: |-
+            insomnia.test("Should return 401 Unauthorized", function() {
+                insomnia.expect(insomnia.response.code).to.equal(401);
+            });
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+    scripts:
+      afterResponse: ''
+      preRequest: ''
+  - name: '5 - Phase 5: Checkout (Optional)'
+    meta:
+      id: fld_19a462eee67f5e19860aa0737b7e3343
+      created: 1754676158563
+      modified: 1772053944774
+      sortKey: 600
+      description: Tests for Checkout - creates order from cart and clears cart
+    children:
+      - url: '{{baseUrl}}/cart/products/1'
+        name: '5.1 Setup: Add Product to Cart'
+        meta:
+          id: req_f0536f68c9fb5ce4bffab860363b0d5e
+          created: 1754676158568
+          modified: 1755054295407
+          isPrivate: false
+          description: Add first product for checkout test
+          sortKey: 100
+        method: POST
+        authentication:
+          type: bearer
+          disabled: false
+          token: '{{userToken}}'
+          prefix: ''
+        scripts:
+          preRequest: ''
+          afterResponse: |-
+            insomnia.test("Should return 201 Created", function() {
+                insomnia.expect(insomnia.response.code).to.equal(201);
+            });
+
+            console.log("✓ Product 1 added to cart");
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: '{{baseUrl}}/cart/products/5'
+        name: '5.2 Setup: Add Another Product'
+        meta:
+          id: req_cdbec5d91f5456debc566c88230b8d23
+          created: 1754676158569
+          modified: 1755054355422
+          isPrivate: false
+          description: Add second product for checkout test
+          sortKey: 200
+        method: POST
+        authentication:
+          type: bearer
+          disabled: false
+          token: '{{userToken}}'
+          prefix: ''
+        scripts:
+          preRequest: ''
+          afterResponse: |-
+            insomnia.test("Should return 201 Created", function() {
+                insomnia.expect(insomnia.response.code).to.equal(201);
+            });
+
+            console.log("✓ Product 5 added to cart");
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: '{{baseUrl}}/cart'
+        name: 5.3 Verify Cart Has Items
+        meta:
+          id: req_890729012cc753458a0746c6ca0bf503
+          created: 1754676158569
+          modified: 1755054378642
+          isPrivate: false
+          description: Verify cart has items before checkout
+          sortKey: 300
+        method: GET
+        authentication:
+          type: bearer
+          disabled: false
+          token: '{{userToken}}'
+          prefix: ''
+        scripts:
+          preRequest: ''
+          afterResponse: |-
+            const cart = insomnia.response.json();
+
+            insomnia.test("Should return 200 OK", function() {
+                insomnia.expect(insomnia.response.code).to.equal(200);
+            });
+
+            insomnia.test("Cart should have items for checkout", function() {
+                insomnia.expect(Object.keys(cart.items).length).to.be.above(0);
+            });
+
+            insomnia.test("Cart total should be greater than 0", function() {
+                insomnia.expect(cart.total).to.be.above(0);
+            });
+
+
+            console.log("Cart ready for checkout. Total: $" + cart.total);
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: '{{baseUrl}}/orders'
+        name: 5.4 POST Order - No Auth (Should Fail)
+        meta:
+          id: req_5ac41fc7e7065344a32b8ac8024867c6
+          created: 1754676158569
+          modified: 1755053803862
+          isPrivate: false
+          description: Should return 401 - checkout requires authentication
+          sortKey: 400
+        method: POST
+        scripts:
+          preRequest: ''
+          afterResponse: |-
+            insomnia.test("Should return 401 Unauthorized", function() {
+                insomnia.expect(insomnia.response.code).to.equal(401);
+            });
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: '{{baseUrl}}/orders'
+        name: 5.5 POST Create Order (Checkout)
+        meta:
+          id: req_01773f847b47556b8004af1727e47d7f
+          created: 1754676158569
+          modified: 1755053803862
+          isPrivate: false
+          description: Create order from cart items - this is the checkout
+          sortKey: 500
+        method: POST
+        authentication:
+          type: bearer
+          disabled: false
+          token: '{{userToken}}'
+          prefix: ''
+        scripts:
+          preRequest: ''
+          afterResponse: |-
+            const order = insomnia.response.json();
+
+            insomnia.test("Should return 201 Created", function() {
+                insomnia.expect(insomnia.response.code).to.equal(201);
+            });
+
+            insomnia.test("Order should have orderId", function() {
+                insomnia.expect(order).to.have.property('orderId');
+                insomnia.expect(order.orderId).to.be.a('number');
+                insomnia.expect(order.orderId).to.be.above(0);
+            });
+
+            insomnia.test("Order should have userId", function() {
+                insomnia.expect(order).to.have.property('userId');
+            });
+
+            insomnia.test("Order should have date", function() {
+                insomnia.expect(order).to.have.property('date');
+            });
+
+            insomnia.test("Order should have shipping info", function() {
+                insomnia.expect(order).to.have.property('address');
+                insomnia.expect(order).to.have.property('city');
+                insomnia.expect(order).to.have.property('state');
+                insomnia.expect(order).to.have.property('zip');
+            });
+
+            insomnia.test("Order should have shippingAmount", function() {
+                insomnia.expect(order).to.have.property('shippingAmount');
+            });
+
+            console.log("✓ Order created! Order ID:", order.orderId);
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: '{{baseUrl}}/cart'
+        name: 5.6 GET Cart - After Checkout
+        meta:
+          id: req_09863777aa1c52a98c548f369bb923c8
+          created: 1754676158570
+          modified: 1754926610012
+          isPrivate: false
+          description: Cart should be empty after successful checkout
+          sortKey: 600
+        method: GET
+        authentication:
+          type: bearer
+          disabled: false
+          token: '{{userToken}}'
+          prefix: ''
+        scripts:
+          preRequest: ''
+          afterResponse: |-
+            const cart = insomnia.response.json();
+
+            insomnia.test("Should return 200 OK", function() {
+                insomnia.expect(insomnia.response.code).to.equal(200);
+            });
+
+            insomnia.test("Cart should be empty after checkout", function() {
+                insomnia.expect(Object.keys(cart.items).length).to.equal(0);
+            });
+
+            insomnia.test("Cart total should be 0 after checkout", function() {
+                insomnia.expect(cart.total).to.equal(0);
+            });
+
+            console.log("✓ Cart is empty after checkout");
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: '{{baseUrl}}/orders'
+        name: 5.7 POST Order - Empty Cart (Should Handle)
+        meta:
+          id: req_9d05d7653d3d5175926b2c19be628b5b
+          created: 1754676158569
+          modified: 1755053803862
+          isPrivate: false
+          description: Checkout with empty cart - should return error or empty order
+          sortKey: 700
+        method: POST
+        authentication:
+          type: bearer
+          disabled: false
+          token: '{{userToken}}'
+          prefix: ''
+        scripts:
+          preRequest: ''
+          afterResponse: |-
+            insomnia.test("An empty cart cannot become an order", function() {
+                insomnia.expect(insomnia.response.code).to.equal(400);
+            });
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+    scripts:
+      afterResponse: ''
+      preRequest: ''
+environments:
+  name: Base Environment
+  meta:
+    id: env_e49a86de2c5958709945ed7d34e35944
+    created: 1752071537812
+    modified: 1772053944773
+    isPrivate: false
+  data:
+    baseUrl: http://localhost:8080
+    adminUser: admin
+    adminPassword: password
+    newUserName: ''
+    newUserPassword: WorkshopDemo1!
+    userToken: ''
+    adminToken: ''
+    newCategoryId: ''
+    productCountBefore: 0
+    originalProduct: ''
