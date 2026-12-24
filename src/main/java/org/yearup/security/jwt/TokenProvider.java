@@ -47,8 +47,9 @@ public class TokenProvider implements InitializingBean
     @Override
     public void afterPropertiesSet()
     {
-        byte[] keyBytes = Decoders.BASE64.decode(secret);
-        this.key = Keys.hmacShaKeyFor(keyBytes);
+        this.key = secret.isBlank()
+                ? Keys.secretKeyFor(SignatureAlgorithm.HS512)
+                : Keys.hmacShaKeyFor(Decoders.BASE64.decode(secret));
     }
 
     public String createToken(Authentication authentication, boolean rememberMe)

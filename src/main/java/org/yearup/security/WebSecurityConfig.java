@@ -48,7 +48,7 @@ public class WebSecurityConfig {
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http
-                // we don't need CSRF because our token is invulnerable
+                // The client sends a bearer token in the Authorization header.
                 .csrf(csrf -> csrf.disable())
 
                 .exceptionHandling(handling -> handling

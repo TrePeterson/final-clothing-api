@@ -1,6 +1,7 @@
 package org.yearup.controllers;
 
 import jakarta.validation.Valid;
+import org.springframework.transaction.annotation.Transactional;
 
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -65,9 +66,14 @@ public class AuthenticationController {
         }
     }
 
+    @Transactional
     @ResponseStatus(HttpStatus.CREATED)
     @RequestMapping(value = "/register", method = RequestMethod.POST)
     public ResponseEntity<User> register(@Valid @RequestBody RegisterUserDto newUser) {
+
+        if (!newUser.getPassword().equals(newUser.getConfirmPassword())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Passwords must match.");
+        }
 
         boolean exists = userService.exists(newUser.getUsername());
         if (exists)
@@ -77,7 +83,7 @@ public class AuthenticationController {
         }
 
         // create user
-        User user = userService.create(new User(0, newUser.getUsername(), newUser.getPassword(), newUser.getRole()));
+        User user = userService.create(new User(0, newUser.getUsername(), newUser.getPassword(), "USER"));
 
         // create profile
         Profile profile = new Profile();
