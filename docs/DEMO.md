@@ -10,8 +10,8 @@ Next, save a shipping address and place the order. Open [OrderService.checkout](
 
 | Time | What to do | What to say in your own words |
 | --- | --- | --- |
-| 0–1 min | Open the home page. | “I called it Final Clothing because I wanted that blue-and-gold Final Flash feel. Let me actually buy something so you can see how the site and the API work together.” |
-| 1–3 min | Filter a category and price range, then open one product. | “The page asks the API what matches. One bug I fixed was that the original search hid anything that wasn't featured. Now a regular item shows up too.” |
+| 0–1 min | Open the home page and point to the Final Fashion banner. | “I called it Final Clothing because I wanted that blue-and-gold Final Flash feel. Let me actually buy something so you can see how the site and the API work together.” |
+| 1–3 min | Choose Shop all clothing, filter by category and price, then open a product. | “The page asks the API what matches. One bug I fixed was that the original search hid anything that wasn't featured. Now a regular item shows up too.” |
 | 3–5 min | Sign in, add a piece twice, open the bag, and save a demo shipping address. | “I added the same thing twice and now the quantity is two. If I refresh, it stays because my bag is saved under my account.” |
 | 5–6 min | Place the order, point to the receipt, and reopen the bag. | “Now I’ve got an order number. The price I paid is saved on the receipt, and the bag is empty.” |
 | 6–8 min | In Insomnia, show a catalog GET, log in, then show GET /cart for that shopper. Use a saved test result to show an admin-only category change. | “Same API, different client. The GET is public. For the bag, my token tells the API whose items to load.” |
@@ -20,7 +20,7 @@ Next, save a shipping address and place the order. Open [OrderService.checkout](
 
 ## Two fixes you can explain
 
-1. **Some clothes disappeared from search.** The service was always applying a featured-only filter. Run `GET /products` and point out a non-featured item in the result. With the original seed, the response includes 56 products.
+1. **Some clothes disappeared from search.** The service was always applying a featured-only filter. Run `GET /products` and point out a non-featured item in the result. With the Final Fashion seed, the response includes 60 products across the three categories.
 2. **An admin’s stock edit disappeared after refresh.** The update method copied the other fields and skipped stock. The fix copies stock onto the existing entity. In Insomnia, show the update, the separate GET that reads it back, and the final request that restores the original item.
 
 ## Future versions, in priority order

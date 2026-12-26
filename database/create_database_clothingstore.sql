@@ -189,6 +189,13 @@ VALUES  ('ButterGoods Classic Logo Hoodie', 94.99, 1, 'Limited edition ButterGoo
         ('Champion Powerblend Hoodie', 59.99, 1, 'Champion hoodie in different colorway.', 'champion-hoodie.jpg', 25, 0, 'Navy'),
         ('Adidas Campus Sneakers', 94.99, 3, 'Retro suede sneakers in navy colorway.', 'adidas-campus.jpg', 25, 0, 'Navy');
 
+-- Final Fashion capsule
+INSERT INTO products (name, price, category_id, description, image_url, stock, featured, subcategory)
+VALUES  ('Final Flash Graphic Tee', 38.00, 1, 'Vegeta charges a gold Final Flash across a washed-black cotton tee. A roomy cut gives the screenprint space to land.', 'final-flash-tee.webp', 36, 1, 'Black'),
+        ('Potara Fusion Hoodie', 78.00, 1, 'A pair of Potara earrings is embroidered in gold on royal-blue fleece. Ribbed cuffs and a kangaroo pocket finish the pullover.', 'potara-fusion-hoodie.webp', 24, 1, 'Royal Blue'),
+        ('Capsule Courier Jacket', 96.00, 1, 'A capsule tech patch marks this navy utility jacket. The short-cut shell layers over a tee for late-night deliveries.', 'capsule-courier-jacket.webp', 20, 1, 'Navy'),
+        ('Shenron High-Tops', 112.00, 3, 'An emerald dragon coils along these high-tops. Gold details trace the scales and pick up the light with every step.', 'shenron-high-tops.webp', 28, 1, 'Green');
+
 -- add shopping cart items
 INSERT INTO shopping_cart (user_id, product_id, quantity)
 VALUES  (3, 8, 1),

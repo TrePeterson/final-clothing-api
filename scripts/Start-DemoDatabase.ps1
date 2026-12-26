@@ -69,6 +69,13 @@ try {
         if ($LASTEXITCODE) { throw 'Import failed. The previous demo data is available for inspection.' }
         'ready' | Set-Content $marker
     }
+    $fashionMarker = Join-Path $StateDir 'final-fashion-v1'
+    if (!(Test-Path $fashionMarker)) {
+        $fashionUpdate = Join-Path $PSScriptRoot '..\database\add_final_fashion.sql'
+        Get-Content -Raw $fashionUpdate | & $client @connection --default-character-set=utf8mb4 clothingstore
+        if ($LASTEXITCODE) { throw 'Final Fashion catalog update failed.' }
+        'ready' | Set-Content $fashionMarker
+    }
 } finally { $env:MYSQL_PWD = $oldPassword }
 $env:DB_NAME='clothingstore'
 $env:DB_USERNAME='final_demo'
