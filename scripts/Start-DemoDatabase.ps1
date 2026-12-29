@@ -69,7 +69,7 @@ try {
         if ($LASTEXITCODE) { throw 'Import failed. The previous demo data is available for inspection.' }
         'ready' | Set-Content $marker
     }
-    $fashionMarker = Join-Path $StateDir 'final-fashion-v1'
+    $fashionMarker = Join-Path $StateDir 'final-fashion-v2'
     if (!(Test-Path $fashionMarker)) {
         $fashionUpdate = Join-Path $PSScriptRoot '..\database\add_final_fashion.sql'
         Get-Content -Raw $fashionUpdate | & $client @connection --default-character-set=utf8mb4 clothingstore

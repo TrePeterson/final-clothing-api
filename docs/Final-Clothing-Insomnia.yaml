@@ -188,8 +188,9 @@ collection:
                 insomnia.expect(categories).to.be.an('array');
             });
 
-            insomnia.test("Should have 3 default categories", function() {
-                insomnia.expect(categories.length).to.equal(3);
+            insomnia.environment.set("startingCategoryCount", categories.length);
+            insomnia.test("Should include the four store categories", function() {
+                insomnia.expect(categories.map(c => c.name)).to.include.members(["Tops", "Bottoms", "Shoes", "Accessories"]);
             });
 
             insomnia.test("Each category should have required fields", function() {
@@ -462,7 +463,7 @@ collection:
           created: 1754629727501
           modified: 1754629727501
           isPrivate: false
-          description: Should now have 4 categories
+          description: Adding a category increases the starting count by one
           sortKey: 800
         method: GET
         scripts:
@@ -474,8 +475,8 @@ collection:
                 insomnia.expect(insomnia.response.code).to.equal(200);
             });
 
-            insomnia.test("Should now have 4 categories", function() {
-                insomnia.expect(categories.length).to.equal(4);
+            insomnia.test("Should have one more category after creation", function() {
+                insomnia.expect(categories.length).to.equal(Number(insomnia.environment.get("startingCategoryCount")) + 1);
             });
 
             insomnia.test("New category should exist in list", function() {
@@ -722,7 +723,7 @@ collection:
           created: 1754629727502
           modified: 1754629727502
           isPrivate: false
-          description: Should be back to 3 categories
+          description: Deleting the test category restores the starting count
           sortKey: 1600
         method: GET
         scripts:
@@ -734,8 +735,8 @@ collection:
                 insomnia.expect(insomnia.response.code).to.equal(200);
             });
 
-            insomnia.test("Should be back to 3 categories", function() {
-                insomnia.expect(categories.length).to.equal(3);
+            insomnia.test("Should return to the starting category count", function() {
+                insomnia.expect(categories.length).to.equal(Number(insomnia.environment.get("startingCategoryCount")));
             });
 
             insomnia.test("Deleted category should not exist", function() {

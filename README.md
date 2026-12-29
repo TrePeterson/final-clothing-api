@@ -1,6 +1,6 @@
 # Final Clothing
 
-Final Clothing is a streetwear shop inspired by Vegeta’s Final Flash and the royal blue, orange and Potara gold of the Potara Fusion Ledger. The Final Fashion capsule adds a graphic tee, a fusion hoodie, a courier jacket and dragon high-tops. Customers can browse 60 seeded products across Tops, Bottoms and Shoes, save a shipping address, and check out. This repository contains the Spring Boot API, MySQL schema and API test collection.
+Final Clothing is a streetwear shop inspired by Vegeta’s Final Flash and the royal blue, orange and Potara gold of the Potara Fusion Ledger. Its sixteen-piece anime collection includes graphic tees, sneakers, beanies, gloves, socks and a Death Note notebook. Customers can browse 72 seeded products across Tops, Bottoms, Shoes and Accessories, save a shipping address, and check out. This repository contains the Spring Boot API, MySQL schema and API test collection.
 
 [Storefront and its source](https://github.com/TrePeterson/final-clothing-storefront) · [Project board](https://github.com/users/TrePeterson/projects/1/views/2) · [Ten-minute demo and code walkthrough](docs/DEMO.md)
 
@@ -20,7 +20,7 @@ The demo database keeps its own data under the current Windows user's LocalAppDa
 
 **Using an existing database in IntelliJ.** Open the folder containing `pom.xml` and run `org.yearup.ECommerceApplication`. Set `DB_NAME=clothingstore`, `DB_USERNAME` and `DB_PASSWORD` in the run configuration. `DB_PORT` defaults to 3306 and the API defaults to 8080. The starter [seed SQL](database/create_database_clothingstore.sql) drops and recreates the named database. Use it only for a disposable database you intend to initialize. A new signing key is generated each time the API starts unless you supply a persistent `JWT_SECRET`.
 
-**Upgrading an existing clothing store.** Run [add_final_fashion.sql](database/add_final_fashion.sql) against the existing clothingstore schema to add the four capsule pieces. It preserves existing stock, carts and orders when rerun. The demo database launcher applies it automatically.
+**Upgrading an existing clothing store.** Run [add_final_fashion.sql](database/add_final_fashion.sql) against the existing clothingstore schema to add the Accessories category and any missing anime pieces. It preserves existing stock, carts and orders when rerun. The demo database launcher applies it automatically.
 
 ## Open the storefront
 

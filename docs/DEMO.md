@@ -14,7 +14,7 @@ Practice the same purchase each time. The button you press, the API request, the
 
 **Three short offline practice rounds**
 
-1. **First round, 10 minutes.** Open the storefront project’s `index.html` using **Open in Browser**. On your normal local setup the API is on port 8080. Find the four anime pieces, add a tee and explain the difference between the page and the JSON from Insomnia. If a request fails, write down the URL, status and error.
+1. **First round, 10 minutes.** Open the storefront project’s `index.html` using **Open in Browser**. On your normal local setup the API is on port 8080. Browse the Anime Drop carousel, add a tee and explain the difference between the page and the JSON from Insomnia. If a request fails, write down the URL, status and error.
 2. **Second round, 15 minutes.** Find the two methods in the bug reports below, then buy the tee with a demo shipping address. Write down the order number. Run the read-only query below and find that receipt. If you use the separate port-18080 demo instead, its matching MySQL connection uses port 13327.
 3. **Final round, 10 minutes.** Set a timer. Use the class demo outline below and speak from the screen. Afterward, pick the one part you lost track of. One short practice question about that part is enough for another chat.
 
