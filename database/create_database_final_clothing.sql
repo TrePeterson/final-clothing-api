@@ -2,7 +2,7 @@ USE sys;
 
 # ---------------------------------------------------------------------- #
 # Target DBMS:           MySQL                                           #
-# Project name:          ClothingStore                                #
+# Project name:          Final Clothing                                  #
 # ---------------------------------------------------------------------- #
 DROP DATABASE IF EXISTS clothingstore;
 

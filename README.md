@@ -1,4 +1,4 @@
-# Final Clothing
+# Final Clothing API
 
 Final Clothing is a streetwear shop inspired by Vegeta’s Final Flash and the royal blue, orange and Potara gold of the Potara Fusion Ledger. Its sixteen-piece anime collection includes graphic tees, sneakers, beanies, gloves, socks and a Death Note notebook. Customers can browse 72 seeded products across Tops, Bottoms, Shoes and Accessories, save a shipping address, and check out. This repository contains the Spring Boot API, MySQL schema and API test collection.
 
@@ -18,9 +18,9 @@ $env:SERVER_PORT = '18080'
 
 The demo database keeps its own data under the current Windows user's LocalAppData and listens on port 13327. The script reuses it on later runs. Open [Swagger UI](http://localhost:18080/swagger-ui/index.html) or [the product list](http://localhost:18080/products).
 
-**Using an existing database in IntelliJ.** Open the folder containing `pom.xml` and run `org.yearup.ECommerceApplication`. Set `DB_NAME=clothingstore`, `DB_USERNAME` and `DB_PASSWORD` in the run configuration. `DB_PORT` defaults to 3306 and the API defaults to 8080. The starter [seed SQL](database/create_database_clothingstore.sql) drops and recreates the named database. Use it only for a disposable database you intend to initialize. A new signing key is generated each time the API starts unless you supply a persistent `JWT_SECRET`.
+**Using an existing database in IntelliJ.** Open the folder containing `pom.xml` and run `org.yearup.ECommerceApplication`. Set `DB_NAME=clothingstore`, `DB_USERNAME` and `DB_PASSWORD` in the run configuration. `DB_PORT` defaults to 3306 and the API defaults to 8080. The [Final Clothing seed SQL](database/create_database_final_clothing.sql) drops and recreates the named database. Use it only for a disposable database you intend to initialize. A new signing key is generated each time the API starts unless you supply a persistent `JWT_SECRET`.
 
-**Upgrading an existing clothing store.** Run [add_final_fashion.sql](database/add_final_fashion.sql) against the existing clothingstore schema to add the Accessories category and any missing anime pieces. It preserves existing stock, carts and orders when rerun. The demo database launcher applies it automatically.
+**Upgrading an existing clothing store.** Run [update_final_clothing_catalog.sql](database/update_final_clothing_catalog.sql) against the existing clothingstore schema to add the Accessories category and any missing anime pieces. It preserves existing stock, carts and orders when rerun. The demo database launcher applies it automatically.
 
 ## Open the storefront
 
@@ -69,5 +69,5 @@ Verified against a dedicated MySQL 8 demo database. All 11 Java tests and all 14
 
 - Run `.\mvnw.cmd test` on Windows or `./mvnw test` on macOS/Linux. The Java tests use an in-memory test database. They cover inclusive filters, stock edits, independent carts, concurrent additions, receipt prices and checkout rollback.
 - Import [Final-Clothing-Insomnia.yaml](docs/Final-Clothing-Insomnia.yaml) into Insomnia using **File** import. Set the collection environment's `baseUrl` to the API address. Run folders **0 through 5 in order** against a disposable seeded store. Setup creates a fresh shopper. The suite updates and restores a product and places an order.
-- For the presentation, use the [walkthrough](docs/DEMO.md) to connect the storefront, HTTP requests and Java classes. The [board](https://github.com/users/TrePeterson/projects/1/views/2) tracks the two starter bug fixes, delivered features and ranked follow-up ideas.
+- For the presentation, use the [walkthrough](docs/DEMO.md) to connect the storefront, HTTP requests and Java classes. The [board](https://github.com/users/TrePeterson/projects/1/views/2) tracks the two required bug fixes, delivered features and ranked follow-up ideas.
 

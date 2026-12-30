@@ -12,7 +12,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 @DataJpaTest
-@Sql(scripts = "classpath:test-insert-data.sql", executionPhase = Sql.ExecutionPhase.BEFORE_TEST_METHOD)
+@Sql(scripts = "classpath:final-clothing-product.sql", executionPhase = Sql.ExecutionPhase.BEFORE_TEST_METHOD)
 class ProductRepositoryTest
 {
     @Autowired
@@ -29,6 +29,7 @@ class ProductRepositoryTest
 
         // assert
         assertNotNull(actual, "Because product 1 should exist in the test database.");
-        assertEquals(new BigDecimal("499.99"), actual.getPrice(), "Because I tried to get product 1 from the database.");
+        assertEquals("Final Flash Graphic Tee", actual.getName());
+        assertEquals(new BigDecimal("38.00"), actual.getPrice());
     }
 }

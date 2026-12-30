@@ -9,8 +9,9 @@
         <relativePath/> <!-- lookup parent from repository -->
     </parent>
     <groupId>org.yearup</groupId>
-    <artifactId>capstone-api-starter</artifactId>
+    <artifactId>final-clothing-api</artifactId>
     <version>0.0.1-SNAPSHOT</version>
+    <name>Final Clothing API</name>
 
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>

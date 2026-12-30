@@ -8,7 +8,7 @@ param(
 $ErrorActionPreference = 'Stop'
 $server = Join-Path $MySqlBin 'mysqld.exe'
 $client = Join-Path $MySqlBin 'mysql.exe'
-$seed = Join-Path $PSScriptRoot '..\database\create_database_clothingstore.sql'
+$seed = Join-Path $PSScriptRoot '..\database\create_database_final_clothing.sql'
 if (!(Test-Path $server) -or !(Test-Path $client)) { throw 'Install MySQL Server 8 or provide -MySqlBin.' }
 $null = New-Item -ItemType Directory -Path $StateDir -Force
 $data = Join-Path $StateDir 'data'
@@ -71,7 +71,7 @@ try {
     }
     $fashionMarker = Join-Path $StateDir 'final-fashion-v2'
     if (!(Test-Path $fashionMarker)) {
-        $fashionUpdate = Join-Path $PSScriptRoot '..\database\add_final_fashion.sql'
+        $fashionUpdate = Join-Path $PSScriptRoot '..\database\update_final_clothing_catalog.sql'
         Get-Content -Raw $fashionUpdate | & $client @connection --default-character-set=utf8mb4 clothingstore
         if ($LASTEXITCODE) { throw 'Final Fashion catalog update failed.' }
         'ready' | Set-Content $fashionMarker
